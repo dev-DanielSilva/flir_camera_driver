@@ -4,37 +4,36 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
+
 def generate_launch_description():
     driver_launch_path = PathJoinSubstitution(
         [FindPackageShare('spinnaker_camera_driver'), 'launch', 'driver_node.launch.py']
     )
 
-    # Câmera A(Serial: 23015084)
-    camA = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(driver_launch_path),
-        launch_arguments={
-            'camera_name': 'flir_cam_A',
-            'serial': "'23015084'",
-        }.items()
-    )
+    cameras = {
+        'flir_cam_A': '23015084',
+        'flir_cam_B': '24031513',
+        'flir_cam_C': '24065588',
+        'flir_cam_D': '',
+        'flir_cam_E': '',
+        'flir_cam_F': '',
+        'flir_cam_G': '',
+        'flir_cam_H': '',
+    }
 
-    # Câmera B (Serial: 24031513)
-    camB = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(driver_launch_path),
-        launch_arguments={
-            'camera_name': 'flir_cam_B',
-            'serial': "'24031513'",
-        }.items()
-    )
+    launch_actions = []
+    for cam_name, serial in cameras.items():
+        if not serial:
+            continue
 
-    # Câmera C (Serial: 24065588)
-    camC = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(driver_launch_path),
-        launch_arguments={
-            'camera_name': 'flir_cam_C',
-            'serial': "'24065588'",
-        }.items()
-    )
-    
+        launch_actions.append(
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(driver_launch_path),
+                launch_arguments={
+                    'camera_name': cam_name,
+                    'serial': f"'{serial}'",
+                }.items()
+            )
+        )
 
-    return LaunchDescription([camA, camB, camC])
+    return LaunchDescription(launch_actions)
